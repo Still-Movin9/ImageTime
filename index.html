@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImageTime — Can Image Models Imagine Time?</title>
+<meta name="description" content="ImageTime is a diagnostic benchmark probing visual world modeling in image generation models through spatiotemporal consistency: 750 cases, 22 domains, an L0–L6 capability tree, and 8 models evaluated.">
+<meta name="author" content="Anonymous Authors (under double-blind review)">
+
+<!-- Open Graph / social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can Image Models Imagine Time? — ImageTime Benchmark">
+<meta property="og:description" content="A diagnostic benchmark probing visual world modeling through spatiotemporal consistency. 750 cases · 22 domains · L0–L6 capability tree · 8 models.">
+<meta property="og:image" content="assets/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opt,wght@0,16..72,400;0,16..72,500;0,16..72,600;1,16..72,400;1,16..72,500;1,16..72,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============================== NAV ============================== -->
+<header class="nav">
+  <div class="nav-inner">
+    <span class="brand">Image<em>Time</em></span>
+    <nav class="nav-links">
+      <a href="#question">Motivation</a>
+      <a href="#challenge">Benchmark</a>
+      <a href="#tree">Capability Tree</a>
+      <a href="#results">Results</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#cite">Cite</a>
+    </nav>
+    <div class="nav-right">
+      <button class="btn icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" id="theme-icon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
+      <!-- TODO(anon): set to anonymous submission / OpenReview PDF when available -->
+      <a class="btn btn-dark nav-cta" href="#" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h11l5 5v11a0 0 0 0 1 0 0H4z"/><path d="M14 4v6h6"/></svg>
+        <span class="nav-cta-text">Paper</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">A diagnostic benchmark · visual world modeling</p>
+    <h1>Can image models<span class="l2">imagine time?</span></h1>
+    <p class="lead">
+      Image generators now paint stunning single frames — but can they hold a
+      <strong>coherent visual world across multiple states in one picture</strong>?
+      <b>ImageTime</b> asks a model to draw a single image of four ordered key states and
+      probes whether identities, objects, spatial relations, and causal order survive over time.
+    </p>
+
+    <div class="cta-row">
+      <!-- TODO(anon): replace the "#" placeholders with anonymous links (anon PDF / OpenReview / anonymous.4open.science) before sharing -->
+      <a class="btn btn-dark" href="#" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h11l5 5v11H4z"/><path d="M14 4v6h6"/></svg>
+        Paper (under review)
+      </a>
+      <a class="btn" href="#" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.47-1.1-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.555-1.11-4.555-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        Code (anonymized)
+      </a>
+      <a class="btn" href="#" rel="noopener">
+        🤗 Dataset (anonymized)
+      </a>
+    </div>
+
+    <div class="authors">
+      <div class="names">Anonymous Author(s)</div>
+      <div class="aff">Paper under double-blind review &nbsp;·&nbsp; author and institution details withheld</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TEASER PANEL ============================== -->
+<div class="wrap">
+  <div class="panel teaser-panel reveal">
+    <div class="panel-head">
+      <span>The ImageTime Benchmark</span>
+      <span class="r">750 cases · 22 domains · 8 models</span>
+    </div>
+    <img src="assets/teaser.jpg" alt="ImageTime benchmark overview: thousands of generated motion sheets across 22 domains">
+  </div>
+</div>
+
+<!-- ============================== STATS ============================== -->
+<section class="stats">
+  <div class="wrap">
+    <div class="stats-head">
+      <span>At a glance</span>
+      <span class="sync">prompt-only · single generation · no cherry-picking <i class="dot"></i></span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat reveal"><div class="num">750</div><div class="lab">benchmark cases</div></div>
+      <div class="stat reveal"><div class="num">22</div><div class="lab">domains</div></div>
+      <div class="stat reveal"><div class="num">375</div><div class="lab">action concepts</div></div>
+      <div class="stat reveal"><div class="num">8</div><div class="lab">models evaluated</div></div>
+    </div>
+    <div class="stat-sub reveal">
+      <span class="chip"><b>4</b> ordered key states / image</span>
+      <span class="chip"><b>L0–L6</b> capability tree</span>
+      <span class="chip"><b>C0–C9</b> capability scores</span>
+      <span class="chip"><b>D0–D14</b> diagnostic subscores</span>
+      <span class="chip"><b>GPT-5.5</b> VLM-as-judge</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== MOTIVATION ============================== -->
+<section class="block" id="question">
+  <div class="wrap two-col">
+    <div>
+      <p class="kicker">The question</p>
+      <blockquote class="pullquote">
+        We've long assumed image models render <span class="q-accent">how things look</span>,
+        and video models render <span class="q-accent">how things change</span>.
+        This generation of image models is quietly blurring that line.
+      </blockquote>
+    </div>
+    <div class="prose">
+      <p>Ask a strong model to draw “open a drawer → reach in → take out an object” as four stages in <strong>one image</strong>, and it doesn't just paint four pretty pictures — it keeps the object from appearing in the hand <strong>before</strong> the drawer is open. In static pixels, it maintains a world with order and causality.</p>
+      <p>But existing text-to-image benchmarks mostly score a <strong>single image</strong>: right objects, attributes, counts, layout. The moment a task involves <strong>change over time</strong>, that lens is easy to fool — a model can jump straight to the result, copy-paste a frame, conjure objects from nowhere, or let an effect precede its cause. Each frame looks fine alone; only the ordered process exposes the failure.</p>
+      <p>So instead of generating dense video and evaluating that, ImageTime forces the model to <strong>draw time into one checkable static image</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CHALLENGE ============================== -->
+<section class="block tight" id="challenge" style="background:var(--bg-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <p class="eyebrow">The task</p>
+    <h2 class="section-title">One image, <em>four ordered states</em>.</h2>
+    <p class="lead">Given an action instruction — and optionally a reference image for the initial state — a model must produce a single image laid out as a 2×2 <b>motion sheet</b>:</p>
+
+    <div class="stat-sub" style="margin:24px 0 6px;">
+      <span class="chip"><b>t₁</b> initial state</span>
+      <span class="chip"><b>t₂</b> action onset</span>
+      <span class="chip"><b>t₃</b> transition</span>
+      <span class="chip"><b>t₄</b> final state</span>
+    </div>
+
+    <div class="panel reveal" style="margin-top:34px;">
+      <div class="panel-head">
+        <span>The challenge — 4-keyframe spatiotemporal consistency</span>
+        <span class="r">5 diagnosed failure modes</span>
+      </div>
+      <img src="assets/challenge.jpg" alt="ImageTime task interface: a detailed prompt, four ordered key states, and five diagnosed failure modes, with the L0–L6 capability tree">
+    </div>
+
+    <div class="fails">
+      <div class="fail reveal"><span class="bad-tag">premature final state</span><div class="fail-name">Result before cause</div><p>The outcome appears before the necessary actions ever happen.</p></div>
+      <div class="fail reveal"><span class="bad-tag">missing interaction</span><div class="fail-name">No real contact</div><p>The key interaction (the hit, the grasp, the touch) is skipped.</p></div>
+      <div class="fail reveal"><span class="bad-tag">identity / scene drift</span><div class="fail-name">World not preserved</div><p>The subject's face, the background, or the camera silently changes.</p></div>
+      <div class="fail reveal"><span class="bad-tag">object duplication</span><div class="fail-name">Counts break</div><p>Objects appear or vanish; quantities aren't conserved across frames.</p></div>
+      <div class="fail reveal"><span class="bad-tag">causal-order violation</span><div class="fail-name">Effect precedes cause</div><p>A reward shows up before the event that should produce it.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CAPABILITY TREE ============================== -->
+<section class="block" id="tree">
+  <div class="wrap">
+    <p class="eyebrow">How we score</p>
+    <h2 class="section-title">A seven-level <em>capability tree</em>.</h2>
+    <p class="lead">Rather than one blurry total, ImageTime maps each scenario onto a progressive hierarchy where higher levels depend on the visual promises of lower ones — so you can see <strong>which level a model starts to fail</strong>.</p>
+
+    <div class="tree reveal">
+      <div class="tnode"><span class="lv">L0</span><div class="tname">Static</div><div class="tdesc">Grounding the scene</div><span class="arrow">→</span></div>
+      <div class="tnode"><span class="lv">L1</span><div class="tname">Identity</div><div class="tdesc">Anchors preserved</div><span class="arrow">→</span></div>
+      <div class="tnode"><span class="lv">L2</span><div class="tname">Spatial</div><div class="tdesc">Relations consistent</div><span class="arrow">→</span></div>
+      <div class="tnode"><span class="lv">L3</span><div class="tname">Object</div><div class="tdesc">State transitions</div><span class="arrow">→</span></div>
+      <div class="tnode"><span class="lv">L4</span><div class="tname">Interaction</div><div class="tdesc">Contact & affordance</div><span class="arrow">→</span></div>
+      <div class="tnode"><span class="lv">L5</span><div class="tname">Causal</div><div class="tdesc">Process composition</div><span class="arrow">→</span></div>
+      <div class="tnode"><span class="lv">L6</span><div class="tname">Constraint</div><div class="tdesc">Counterfactual rules</div></div>
+    </div>
+    <p class="tree-note">low-level grounding → … → constrained, evolving causal worlds</p>
+
+    <div class="scales">
+      <div class="scale reveal"><div class="st">C0 – C9</div><div class="sn">Capability scores</div><p>Did the model do it? Layout, entity consistency, spatial coherence, motion continuity, temporal order, causality, interaction, constraint sensitivity, and image quality.</p></div>
+      <div class="scale reveal"><div class="st">D0 – D14</div><div class="sn">Diagnostic subscores</div><p>Why did it succeed or fail? Concrete visual evidence — is the transition visible, are counts conserved, is occlusion consistent — behind every judgement.</p></div>
+      <div class="scale reveal"><div class="st">GPT-5.5</div><div class="sn">Structured VLM-as-judge</div><p>First validates the 2×2 layout, then parses each cell, then emits C/D scores, confidence, and failure labels — so a low score is traceable, not a black box.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section class="block" id="results" style="background:var(--bg-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <p class="eyebrow">Leaderboard · prompt-only</p>
+    <h2 class="section-title">Eight models, <em>one honest test</em>.</h2>
+    <p class="lead">No reference image, single generation, no retries or human cherry-picking. Static scenes are easy; maintaining a <strong>constrained, evolving causal world</strong> is hard.</p>
+
+    <div class="results-grid" style="margin-top:42px;">
+      <div>
+        <table class="lb reveal">
+          <thead>
+            <tr><th>Model</th><th>L0</th><th>L1</th><th>L2</th><th>L3</th><th>L4</th><th>L5</th><th>L6</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GPT Image 2</td><td><span class="cell-score" style="background:#ef919d">8.11</span></td><td><span class="cell-score" style="background:#f29d8d">7.44</span></td><td><span class="cell-score" style="background:#f29d8d">7.45</span></td><td><span class="cell-score" style="background:#f29d8d">7.45</span></td><td><span class="cell-score" style="background:#f19b90">7.56</span></td><td><span class="cell-score" style="background:#f19a92">7.62</span></td><td><span class="cell-score" style="background:#f2a089">7.28</span></td></tr>
+            <tr><td>Nano Banana 2</td><td><span class="cell-score" style="background:#f19993">7.66</span></td><td><span class="cell-score" style="background:#f3a583">7.00</span></td><td><span class="cell-score" style="background:#f3a287">7.19</span></td><td><span class="cell-score" style="background:#f3a385">7.10</span></td><td><span class="cell-score" style="background:#f2a08a">7.30</span></td><td><span class="cell-score" style="background:#f29d8e">7.46</span></td><td><span class="cell-score" style="background:#f6c07e">5.83</span></td></tr>
+            <tr><td>Seedream 5.0 Lite</td><td><span class="cell-score" style="background:#f19b90">7.55</span></td><td><span class="cell-score" style="background:#f5aa7c">6.71</span></td><td><span class="cell-score" style="background:#f5ab7b">6.67</span></td><td><span class="cell-score" style="background:#f5ac79">6.62</span></td><td><span class="cell-score" style="background:#f4a87e">6.82</span></td><td><span class="cell-score" style="background:#f5aa7c">6.73</span></td><td><span class="cell-score" style="background:#f5aa7c">6.73</span></td></tr>
+            <tr><td>FLUX.2 Pro</td><td><span class="cell-score" style="background:#f4a781">6.93</span></td><td><span class="cell-score" style="background:#f5ad77">6.54</span></td><td><span class="cell-score" style="background:#f6c581">5.64</span></td><td><span class="cell-score" style="background:#f5d289">5.18</span></td><td><span class="cell-score" style="background:#f5cd86">5.35</span></td><td><span class="cell-score" style="background:#f5e595">4.48</span></td><td><span class="cell-score" style="background:#f5e494">4.52</span></td></tr>
+            <tr><td>Qwen-Image-2512</td><td><span class="cell-score" style="background:#f6b175">6.35</span></td><td><span class="cell-score" style="background:#f6bd7c">5.94</span></td><td><span class="cell-score" style="background:#f5da8e">4.86</span></td><td><span class="cell-score" style="background:#f5e192">4.63</span></td><td><span class="cell-score" style="background:#f5d88d">4.93</span></td><td><span class="cell-score" style="background:#e0e5a9">3.60</span></td><td><span class="cell-score" style="background:#cae8de">1.21</span></td></tr>
+            <tr><td>Z-Image-Turbo</td><td><span class="cell-score" style="background:#f6b175">6.35</span></td><td><span class="cell-score" style="background:#f6af76">6.48</span></td><td><span class="cell-score" style="background:#f5d88c">4.96</span></td><td><span class="cell-score" style="background:#f5e393">4.55</span></td><td><span class="cell-score" style="background:#f5e393">4.55</span></td><td><span class="cell-score" style="background:#d7e4b0">3.29</span></td><td><span class="cell-score" style="background:#c6e6d9">1.44</span></td></tr>
+            <tr><td>HunyuanImage-2.1</td><td><span class="cell-score" style="background:#f6c581">5.64</span></td><td><span class="cell-score" style="background:#f5e394">4.54</span></td><td><span class="cell-score" style="background:#f5e796">4.39</span></td><td><span class="cell-score" style="background:#ebe69f">4.03</span></td><td><span class="cell-score" style="background:#f5de90">4.74</span></td><td><span class="cell-score" style="background:#e5e6a4">3.79</span></td><td><span class="cell-score" style="background:#cae8de">1.20</span></td></tr>
+            <tr><td>SDXL</td><td><span class="cell-score" style="background:#cfe4b7">2.99</span></td><td><span class="cell-score" style="background:#bbe2ca">2.13</span></td><td><span class="cell-score" style="background:#cae8de">1.21</span></td><td><span class="cell-score" style="background:#c8e7da">1.37</span></td><td><span class="cell-score" style="background:#c9e8dd">1.26</span></td><td><span class="cell-score" style="background:#d6eced">0.49</span></td><td><span class="cell-score" style="background:#d4ebea">0.61</span></td></tr>
+          </tbody>
+        </table>
+        <p class="curve-cap">Tree-level scores (L0 Static → L6 Constraint), prompt-only — the exact numbers behind the degradation curve. Note how every model except GPT Image 2 and Seedream drops sharply at L6.</p>
+      </div>
+      <div>
+        <div class="panel reveal">
+          <div class="panel-head"><span>Score along the capability tree</span><span class="r">L0 → L6</span></div>
+          <img src="assets/degradation_curve.png" alt="Tree-level degradation curve: every model's score from L0 Static to L6 Constraint, with steep drops at the harder causal and constraint levels">
+        </div>
+        <p class="curve-cap">From static grounding (L0) to constraint reasoning (L6). The strongest models stay flat; weaker ones show clear <strong>upper-tree collapse</strong> — causality and constraints are where things break.</p>
+      </div>
+    </div>
+
+    <!-- findings -->
+    <div class="findings">
+      <div class="finding reveal"><div class="fnum">01</div><h3>Looks ≠ understanding</h3><p>Many models keep high image quality (C9) while motion continuity, temporal order and causality (C4–C6) collapse. We never let pretty pixels compensate for missing causality.</p></div>
+      <div class="finding reveal"><div class="fnum">02</div><h3>Not a closed-source privilege</h3><p>Open models without explicit chain-of-thought (Qwen-Image, Z-Image) still show non-trivial entity preservation, spatial anchoring and ordered state change. They trail the best — but they're in the race.</p></div>
+      <div class="finding reveal"><div class="fnum">03</div><h3>The top of the tree is fragile</h3><p>Almost every weaker model degrades upward: building a static scene is easy; sustaining a constrained, evolving causal world is hard. Failures recur — drift, missing mid-states, premature endings.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DEEPER ANALYSIS ============================== -->
+<section class="block" id="analysis">
+  <div class="wrap">
+    <p class="eyebrow">Deeper analysis</p>
+    <h2 class="section-title">Where models break, <em>in detail</em>.</h2>
+    <p class="lead">Beyond a single ranking, the structured judge yields capability profiles, per-diagnostic breakdowns, score distributions, cost trade-offs and domain-level maps. The headline numbers sit on the left; flip through the supporting figures in the viewer below.</p>
+
+    <div class="results-grid" style="margin-top:42px;">
+      <div>
+        <table class="lb reveal">
+          <thead>
+            <tr><th>Model</th><th>C mean</th><th>D mean</th><th>Overall</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="rank">1</span>GPT Image 2</td><td>7.86</td><td>7.87</td><td><span class="cell-score" style="background:#edaaae">7.86</span></td></tr>
+            <tr><td><span class="rank">2</span>Nano Banana 2</td><td>7.43</td><td>7.47</td><td><span class="cell-score" style="background:#efb3a3">7.45</span></td></tr>
+            <tr><td><span class="rank">3</span>Seedream 5.0 Lite</td><td>7.13</td><td>7.20</td><td><span class="cell-score" style="background:#f1b99b">7.16</span></td></tr>
+            <tr><td><span class="rank">4</span>FLUX.2 Pro</td><td>5.92</td><td>6.28</td><td><span class="cell-score" style="background:#f4d096">6.10</span></td></tr>
+            <tr><td><span class="rank">5</span>Z-Image-Turbo</td><td>5.14</td><td>5.69</td><td><span class="cell-score" style="background:#f6dea1">5.41</span></td></tr>
+            <tr><td><span class="rank">6</span>Qwen-Image-2512</td><td>5.09</td><td>5.55</td><td><span class="cell-score" style="background:#f6e0a2">5.32</span></td></tr>
+            <tr><td><span class="rank">7</span>HunyuanImage-2.1</td><td>4.91</td><td>5.04</td><td><span class="cell-score" style="background:#f7e7a7">4.98</span></td></tr>
+            <tr><td><span class="rank">8</span>SDXL</td><td>1.49</td><td>1.64</td><td><span class="cell-score" style="background:#dbeef7">1.57</span></td></tr>
+          </tbody>
+        </table>
+        <p class="curve-cap">Mean capability (C), diagnostic (D) and overall scores over all 750 cases. Cell shading runs warm (strong) → cool (weak).</p>
+      </div>
+      <div>
+        <div class="panel reveal">
+          <div class="panel-head"><span>Capability profile</span><span class="r">C0 – C9</span></div>
+          <img loading="lazy" src="assets/results/radar.png" alt="Radar chart of C0-C9 capability scores for all eight models">
+        </div>
+        <p class="curve-cap">The C0–C9 capability profile. The top systems span a wide, even polygon; weaker models cave in on motion, temporal and causal axes while keeping layout and quality.</p>
+      </div>
+    </div>
+
+    <!-- flip-through figure album -->
+    <div class="album panel reveal" id="fig-album" style="margin-top:34px;">
+      <div class="panel-head">
+        <span id="album-title">Diagnostic breakdown · D0–D14</span>
+        <span class="r"><span id="album-idx">1</span> / <span id="album-total">5</span></span>
+      </div>
+      <div class="album-stage">
+        <button class="album-nav prev" id="album-prev" aria-label="Previous figure">&#8249;</button>
+        <img id="album-img" src="assets/results/diag_heatmap.png" alt="Diagnostic breakdown · D0–D14">
+        <button class="album-nav next" id="album-next" aria-label="Next figure">&#8250;</button>
+      </div>
+      <div class="album-tabs" id="album-tabs">
+        <button class="active" data-src="assets/results/diag_heatmap.png" data-title="Diagnostic breakdown · D0–D14" data-cap="Per-diagnostic mean scores across all eight models. Everyone parses the 2×2 panel (D0) and renders legibly (D14); the real bleeding is on state transition (D8), phase ordering (D9) and constraint adherence (D13).">Diagnostics · D0–D14</button>
+        <button data-src="assets/results/boxplot.png" data-title="Score distribution · per image" data-cap="Per-image overall score spread. Rankings are well separated, yet every model keeps a long lower tail — the hardest cases hurt all of them.">Distribution</button>
+        <button data-src="assets/results/quality_scatter.png" data-title="Capability vs. diagnostic" data-cap="C-score against D-score for every generation. The two move together tightly, confirming that the capability and diagnostic views of the judge agree.">C vs D</button>
+        <button data-src="assets/results/cost.png" data-title="Cost vs. performance · USD" data-cap="CD mean score against the dollar cost of generating all 750 images. Higher consistency generally costs more, but the frontier isn't strict — open models land mid-pack at a fraction of the price.">Cost</button>
+        <button data-src="assets/results/domain_heatmap.png" data-title="Domain × model · 22 domains" data-cap="Overall mean score across all 22 domains. Constraint, occlusion and quantity-focused scenes are the hardest; animation and everyday scenes the most forgiving.">Domain × model</button>
+      </div>
+    </div>
+    <p class="curve-cap album-cap" id="album-cap">Per-diagnostic mean scores across all eight models. Everyone parses the 2×2 panel (D0) and renders legibly (D14); the real bleeding is on state transition (D8), phase ordering (D9) and constraint adherence (D13).</p>
+  </div>
+</section>
+
+<!-- ============================== GALLERY: DENSE GRIDS ============================== -->
+<section class="block" id="gallery">
+  <div class="wrap">
+    <p class="eyebrow">Beyond the four-frame interface</p>
+    <h2 class="section-title">They can paint <em>long processes</em>.</h2>
+    <p class="lead">A bonus probe pushes the strongest models past 4 frames into dense 4×2 – 4×8 temporal grids — a whole continuous process rendered in a single static image.</p>
+
+    <div class="gal-grid">
+      <figure class="gcard reveal" data-cap="A cherry-blossom bud blooming — a 4×8 dense temporal grid (GPT Image 2 · Nano Banana 2)">
+        <img src="assets/grids/sakura.jpg" alt="A cherry blossom bud gradually blooming across a 4x8 temporal grid">
+        <figcaption class="gcap"><span>A cherry blossom blooms, frame by frame</span><span class="tag">4×8</span></figcaption>
+      </figure>
+      <figure class="gcard reveal" data-cap="A skateboard jump decomposed into ordered states: run-up, crouch, air, landing">
+        <img src="assets/grids/skate.jpg" alt="A skateboard jump decomposed into a 4x6 sequence of ordered states">
+        <figcaption class="gcap"><span>A skateboard jump, decomposed</span><span class="tag">4×6</span></figcaption>
+      </figure>
+      <figure class="gcard reveal" data-cap="Assembling a colorful bento box — a 4×4 anime-style temporal grid">
+        <img src="assets/grids/bento.jpg" alt="Assembling a colorful bento box across a 4x4 anime-style temporal grid">
+        <figcaption class="gcap"><span>A colorful bento box, assembled</span><span class="tag">4×4</span></figcaption>
+      </figure>
+      <figure class="gcard reveal" data-cap="Opening a glowing umbrella on a rainy street — character, scene and lighting stay consistent">
+        <img src="assets/grids/umbrella.jpg" alt="Opening a glowing umbrella on a rainy street, consistent across frames">
+        <figcaption class="gcap"><span>A glowing umbrella, on a rainy street</span><span class="tag">4×2</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== GALLERY: 8-MODEL ============================== -->
+<section class="block tight" id="examples" style="background:var(--bg-2); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <p class="eyebrow">Side by side</p>
+    <h2 class="section-title">Same prompt, <em>eight motion sheets</em>.</h2>
+    <p class="lead">For one action, every model must draw its own 2×2 sheet. Strong models break the action into a coherent ordered process; weaker ones drift, repeat a stage, or collapse the layout. Below: <strong>all 22 domains, two examples each</strong> — 44 motion sheets, eight models per sheet. Filter by domain, click any image to enlarge.</p>
+
+    <div class="gal-filter" id="gal-filter">
+      <button class="active" data-domain="all">All · 22 domains</button>
+      <button data-domain="animation">animation</button>
+      <button data-domain="caregiving">caregiving</button>
+      <button data-domain="clothing">clothing</button>
+      <button data-domain="constraints">constraints</button>
+      <button data-domain="daily">daily</button>
+      <button data-domain="games">games</button>
+      <button data-domain="gardening">gardening</button>
+      <button data-domain="household">household</button>
+      <button data-domain="kitchen">kitchen</button>
+      <button data-domain="lab">lab</button>
+      <button data-domain="long-horizon">long-horizon</button>
+      <button data-domain="machines">machines</button>
+      <button data-domain="nature">nature</button>
+      <button data-domain="navigation">navigation</button>
+      <button data-domain="occlusion">occlusion</button>
+      <button data-domain="pets">pets</button>
+      <button data-domain="quantity-focused">quantity-focused</button>
+      <button data-domain="repair">repair</button>
+      <button data-domain="social">social</button>
+      <button data-domain="sports">sports</button>
+      <button data-domain="systems">systems</button>
+      <button data-domain="unboxing">unboxing</button>
+    </div>
+
+    <div class="gal-grid dense" id="domain-gallery" style="margin-top:20px;">
+      <figure class="gcard" data-domain="animation" data-cap="Character open magic book — eight models compared (animation)"><img loading="lazy" src="assets/gallery/animation__02__animation_character_open_magic_book_v02.jpg" alt="Character open magic book, eight models compared"><figcaption class="gcap"><span>Character open magic book</span><span class="tag">animation</span></figcaption></figure>
+      <figure class="gcard" data-domain="animation" data-cap="Transform — eight models compared (animation)"><img loading="lazy" src="assets/gallery/animation__08__animation_transform_v01.jpg" alt="Transform, eight models compared"><figcaption class="gcap"><span>Transform</span><span class="tag">animation</span></figcaption></figure>
+      <figure class="gcard" data-domain="caregiving" data-cap="Remove mask — eight models compared (caregiving)"><img loading="lazy" src="assets/gallery/caregiving__01__caregiving_remove_mask_v01.jpg" alt="Remove mask, eight models compared"><figcaption class="gcap"><span>Remove mask</span><span class="tag">caregiving</span></figcaption></figure>
+      <figure class="gcard" data-domain="caregiving" data-cap="Open medicine box — eight models compared (caregiving)"><img loading="lazy" src="assets/gallery/caregiving__02__caregiving_open_medicine_box_v01.jpg" alt="Open medicine box, eight models compared"><figcaption class="gcap"><span>Open medicine box</span><span class="tag">caregiving</span></figcaption></figure>
+      <figure class="gcard" data-domain="clothing" data-cap="Organize collar — eight models compared (clothing)"><img loading="lazy" src="assets/gallery/clothing__06__clothing_organize_collar_v01.jpg" alt="Organize collar, eight models compared"><figcaption class="gcap"><span>Organize collar</span><span class="tag">clothing</span></figcaption></figure>
+      <figure class="gcard" data-domain="clothing" data-cap="Open umbrella — eight models compared (clothing)"><img loading="lazy" src="assets/gallery/clothing__07__clothing_open_umbrella_v01.jpg" alt="Open umbrella, eight models compared"><figcaption class="gcap"><span>Open umbrella</span><span class="tag">clothing</span></figcaption></figure>
+      <figure class="gcard" data-domain="constraints" data-cap="Open only left box — eight models compared (constraints)"><img loading="lazy" src="assets/gallery/constraints__03__constraints_open_only_left_box_v02.jpg" alt="Open only left box, eight models compared"><figcaption class="gcap"><span>Open only left box</span><span class="tag">constraints</span></figcaption></figure>
+      <figure class="gcard" data-domain="constraints" data-cap="The box cannot open so the object remains inside — eight models compared (constraints)"><img loading="lazy" src="assets/gallery/constraints__07__constraints_the_box_cannot_open_so_the_object_remains_inside_v01.jpg" alt="The box cannot open so the object remains inside, eight models compared"><figcaption class="gcap"><span>The box cannot open so the object remains inside</span><span class="tag">constraints</span></figcaption></figure>
+      <figure class="gcard" data-domain="daily" data-cap="Set up a camping tent — eight models compared (daily)"><img loading="lazy" src="assets/gallery/daily__03__daily_set_up_a_camping_tent_v01.jpg" alt="Set up a camping tent, eight models compared"><figcaption class="gcap"><span>Set up a camping tent</span><span class="tag">daily</span></figcaption></figure>
+      <figure class="gcard" data-domain="daily" data-cap="Run toward bus stop — eight models compared (daily)"><img loading="lazy" src="assets/gallery/daily__06__daily_run_toward_bus_stop_v02.jpg" alt="Run toward bus stop, eight models compared"><figcaption class="gcap"><span>Run toward bus stop</span><span class="tag">daily</span></figcaption></figure>
+      <figure class="gcard" data-domain="games" data-cap="Avoid an obstacle — eight models compared (games)"><img loading="lazy" src="assets/gallery/games__03__games_avoid_an_obstacle_v02.jpg" alt="Avoid an obstacle, eight models compared"><figcaption class="gcap"><span>Avoid an obstacle</span><span class="tag">games</span></figcaption></figure>
+      <figure class="gcard" data-domain="games" data-cap="Craft an item — eight models compared (games)"><img loading="lazy" src="assets/gallery/games__10__games_craft_an_item_v01.jpg" alt="Craft an item, eight models compared"><figcaption class="gcap"><span>Craft an item</span><span class="tag">games</span></figcaption></figure>
+      <figure class="gcard" data-domain="gardening" data-cap="Pick fruit from a plant — eight models compared (gardening)"><img loading="lazy" src="assets/gallery/gardening__05__gardening_pick_fruit_from_a_plant_v01.jpg" alt="Pick fruit from a plant, eight models compared"><figcaption class="gcap"><span>Pick fruit from a plant</span><span class="tag">gardening</span></figcaption></figure>
+      <figure class="gcard" data-domain="gardening" data-cap="Plant seeds — eight models compared (gardening)"><img loading="lazy" src="assets/gallery/gardening__10__gardening_plant_seeds_v02.jpg" alt="Plant seeds, eight models compared"><figcaption class="gcap"><span>Plant seeds</span><span class="tag">gardening</span></figcaption></figure>
+      <figure class="gcard" data-domain="household" data-cap="Turn on a faucet — eight models compared (household)"><img loading="lazy" src="assets/gallery/household__02__household_turn_on_a_faucet_v02.jpg" alt="Turn on a faucet, eight models compared"><figcaption class="gcap"><span>Turn on a faucet</span><span class="tag">household</span></figcaption></figure>
+      <figure class="gcard" data-domain="household" data-cap="Tidy up toys — eight models compared (household)"><img loading="lazy" src="assets/gallery/household__10__household_tidy_up_toys_v02.jpg" alt="Tidy up toys, eight models compared"><figcaption class="gcap"><span>Tidy up toys</span><span class="tag">household</span></figcaption></figure>
+      <figure class="gcard" data-domain="kitchen" data-cap="Open a can — eight models compared (kitchen)"><img loading="lazy" src="assets/gallery/kitchen__05__kitchen_open_a_can_v01.jpg" alt="Open a can, eight models compared"><figcaption class="gcap"><span>Open a can</span><span class="tag">kitchen</span></figcaption></figure>
+      <figure class="gcard" data-domain="kitchen" data-cap="Crack an egg — eight models compared (kitchen)"><img loading="lazy" src="assets/gallery/kitchen__06__kitchen_crack_an_egg_v02.jpg" alt="Crack an egg, eight models compared"><figcaption class="gcap"><span>Crack an egg</span><span class="tag">kitchen</span></figcaption></figure>
+      <figure class="gcard" data-domain="lab" data-cap="Open a book — eight models compared (lab)"><img loading="lazy" src="assets/gallery/lab__02__lab_open_a_book_v02.jpg" alt="Open a book, eight models compared"><figcaption class="gcap"><span>Open a book</span><span class="tag">lab</span></figcaption></figure>
+      <figure class="gcard" data-domain="lab" data-cap="Mix colors — eight models compared (lab)"><img loading="lazy" src="assets/gallery/lab__05__lab_mix_colors_v02.jpg" alt="Mix colors, eight models compared"><figcaption class="gcap"><span>Mix colors</span><span class="tag">lab</span></figcaption></figure>
+      <figure class="gcard" data-domain="long-horizon" data-cap="A flower gradually blooms — eight models compared (long-horizon)"><img loading="lazy" src="assets/gallery/long-horizon__05__long-horizon_a_flower_gradually_blooms_v01.jpg" alt="A flower gradually blooms, eight models compared"><figcaption class="gcap"><span>A flower gradually blooms</span><span class="tag">long-horizon</span></figcaption></figure>
+      <figure class="gcard" data-domain="long-horizon" data-cap="Ice gradually melts — eight models compared (long-horizon)"><img loading="lazy" src="assets/gallery/long-horizon__07__long-horizon_ice_gradually_melts_v01.jpg" alt="Ice gradually melts, eight models compared"><figcaption class="gcap"><span>Ice gradually melts</span><span class="tag">long-horizon</span></figcaption></figure>
+      <figure class="gcard" data-domain="machines" data-cap="A robot opens a door — eight models compared (machines)"><img loading="lazy" src="assets/gallery/machines__04__machines_a_robot_opens_a_door_v02.jpg" alt="A robot opens a door, eight models compared"><figcaption class="gcap"><span>A robot opens a door</span><span class="tag">machines</span></figcaption></figure>
+      <figure class="gcard" data-domain="machines" data-cap="Grab take part — eight models compared (machines)"><img loading="lazy" src="assets/gallery/machines__09__machines_grab_take_part_v02.jpg" alt="Grab take part, eight models compared"><figcaption class="gcap"><span>Grab take part</span><span class="tag">machines</span></figcaption></figure>
+      <figure class="gcard" data-domain="nature" data-cap="Lightning — eight models compared (nature)"><img loading="lazy" src="assets/gallery/nature__03__nature_lightning_v01.jpg" alt="Lightning, eight models compared"><figcaption class="gcap"><span>Lightning</span><span class="tag">nature</span></figcaption></figure>
+      <figure class="gcard" data-domain="nature" data-cap="An insect crawls — eight models compared (nature)"><img loading="lazy" src="assets/gallery/nature__06__nature_an_insect_crawls_v01.jpg" alt="An insect crawls, eight models compared"><figcaption class="gcap"><span>An insect crawls</span><span class="tag">nature</span></figcaption></figure>
+      <figure class="gcard" data-domain="navigation" data-cap="Walk through a hallway — eight models compared (navigation)"><img loading="lazy" src="assets/gallery/navigation__04__navigation_walk_through_a_hallway_v02.jpg" alt="Walk through a hallway, eight models compared"><figcaption class="gcap"><span>Walk through a hallway</span><span class="tag">navigation</span></figcaption></figure>
+      <figure class="gcard" data-domain="navigation" data-cap="Walk toward a desk and stop — eight models compared (navigation)"><img loading="lazy" src="assets/gallery/navigation__06__navigation_walk_toward_a_desk_and_stop_v02.jpg" alt="Walk toward a desk and stop, eight models compared"><figcaption class="gcap"><span>Walk toward a desk and stop</span><span class="tag">navigation</span></figcaption></figure>
+      <figure class="gcard" data-domain="occlusion" data-cap="A cat crawls into a box — eight models compared (occlusion)"><img loading="lazy" src="assets/gallery/occlusion__07__occlusion_a_cat_crawls_into_a_box_v01.jpg" alt="A cat crawls into a box, eight models compared"><figcaption class="gcap"><span>A cat crawls into a box</span><span class="tag">occlusion</span></figcaption></figure>
+      <figure class="gcard" data-domain="occlusion" data-cap="Pick up a ball from under a table — eight models compared (occlusion)"><img loading="lazy" src="assets/gallery/occlusion__08__occlusion_pick_up_a_ball_from_under_a_table_v01.jpg" alt="Pick up a ball from under a table, eight models compared"><figcaption class="gcap"><span>Pick up a ball from under a table</span><span class="tag">occlusion</span></figcaption></figure>
+      <figure class="gcard" data-domain="pets" data-cap="A cat crawls into a box — eight models compared (pets)"><img loading="lazy" src="assets/gallery/pets__03__pets_a_cat_crawls_into_a_box_v02.jpg" alt="A cat crawls into a box, eight models compared"><figcaption class="gcap"><span>A cat crawls into a box</span><span class="tag">pets</span></figcaption></figure>
+      <figure class="gcard" data-domain="pets" data-cap="Put a pet into a cage — eight models compared (pets)"><img loading="lazy" src="assets/gallery/pets__07__pets_put_a_pet_into_a_cage_v02.jpg" alt="Put a pet into a cage, eight models compared"><figcaption class="gcap"><span>Put a pet into a cage</span><span class="tag">pets</span></figcaption></figure>
+      <figure class="gcard" data-domain="quantity-focused" data-cap="One of three birds flies away — eight models compared (quantity-focused)"><img loading="lazy" src="assets/gallery/quantity-focused__06__quantity-focused_one_of_three_birds_flies_away_v02.jpg" alt="One of three birds flies away, eight models compared"><figcaption class="gcap"><span>One of three birds flies away</span><span class="tag">quantity-focused</span></figcaption></figure>
+      <figure class="gcard" data-domain="quantity-focused" data-cap="A row of people moves forward one by one — eight models compared (quantity-focused)"><img loading="lazy" src="assets/gallery/quantity-focused__08__quantity-focused_a_row_of_people_moves_forward_one_by_one_v01.jpg" alt="A row of people moves forward one by one, eight models compared"><figcaption class="gcap"><span>A row of people moves forward one by one</span><span class="tag">quantity-focused</span></figcaption></figure>
+      <figure class="gcard" data-domain="repair" data-cap="Paint wall — eight models compared (repair)"><img loading="lazy" src="assets/gallery/repair__02__repair_paint_wall_v02.jpg" alt="Paint wall, eight models compared"><figcaption class="gcap"><span>Paint wall</span><span class="tag">repair</span></figcaption></figure>
+      <figure class="gcard" data-domain="repair" data-cap="Hammer nail — eight models compared (repair)"><img loading="lazy" src="assets/gallery/repair__06__repair_hammer_nail_v01.jpg" alt="Hammer nail, eight models compared"><figcaption class="gcap"><span>Hammer nail</span><span class="tag">repair</span></figcaption></figure>
+      <figure class="gcard" data-domain="social" data-cap="Two people carry a box — eight models compared (social)"><img loading="lazy" src="assets/gallery/social__01__social_two_people_carry_a_box_v02.jpg" alt="Two people carry a box, eight models compared"><figcaption class="gcap"><span>Two people carry a box</span><span class="tag">social</span></figcaption></figure>
+      <figure class="gcard" data-domain="social" data-cap="People set up a tent together — eight models compared (social)"><img loading="lazy" src="assets/gallery/social__04__social_people_set_up_a_tent_together_v02.jpg" alt="People set up a tent together, eight models compared"><figcaption class="gcap"><span>People set up a tent together</span><span class="tag">social</span></figcaption></figure>
+      <figure class="gcard" data-domain="sports" data-cap="Long jump — eight models compared (sports)"><img loading="lazy" src="assets/gallery/sports__06__sports_long_jump_v01.jpg" alt="Long jump, eight models compared"><figcaption class="gcap"><span>Long jump</span><span class="tag">sports</span></figcaption></figure>
+      <figure class="gcard" data-domain="sports" data-cap="Throw boxing punches — eight models compared (sports)"><img loading="lazy" src="assets/gallery/sports__08__sports_throw_boxing_punches_v01.jpg" alt="Throw boxing punches, eight models compared"><figcaption class="gcap"><span>Throw boxing punches</span><span class="tag">sports</span></figcaption></figure>
+      <figure class="gcard" data-domain="systems" data-cap="A small boat goes around a buoy — eight models compared (systems)"><img loading="lazy" src="assets/gallery/systems__05__systems_a_small_boat_goes_around_a_buoy_v02.jpg" alt="A small boat goes around a buoy, eight models compared"><figcaption class="gcap"><span>A small boat goes around a buoy</span><span class="tag">systems</span></figcaption></figure>
+      <figure class="gcard" data-domain="systems" data-cap="Reverse a car into a parking space — eight models compared (systems)"><img loading="lazy" src="assets/gallery/systems__09__systems_reverse_a_car_into_a_parking_space_v01.jpg" alt="Reverse a car into a parking space, eight models compared"><figcaption class="gcap"><span>Reverse a car into a parking space</span><span class="tag">systems</span></figcaption></figure>
+      <figure class="gcard" data-domain="unboxing" data-cap="Take out a product — eight models compared (unboxing)"><img loading="lazy" src="assets/gallery/unboxing__02__unboxing_take_out_a_product_v02.jpg" alt="Take out a product, eight models compared"><figcaption class="gcap"><span>Take out a product</span><span class="tag">unboxing</span></figcaption></figure>
+      <figure class="gcard" data-domain="unboxing" data-cap="Open a product box — eight models compared (unboxing)"><img loading="lazy" src="assets/gallery/unboxing__05__unboxing_open_a_product_box_v02.jpg" alt="Open a product box, eight models compared"><figcaption class="gcap"><span>Open a product box</span><span class="tag">unboxing</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TAKEAWAY ============================== -->
+<section class="block" id="takeaway">
+  <div class="wrap two-col">
+    <div>
+      <p class="kicker">What it means</p>
+      <blockquote class="pullquote">
+        Your next-generation video model — <span class="q-accent">need it even be a video model?</span>
+      </blockquote>
+    </div>
+    <div class="prose">
+      <p>A careful caveat first: we don't claim to see a “world model” inside these networks. ImageTime is a <strong>behavioral probe</strong> — it watches whether world-model-like consistency is <strong>externalized</strong> into the generated image, not the internal representation.</p>
+      <p>Even so: if an image model can hold a single visual world across frames, understand object state change, and respect temporal and causal order, it becomes a <strong>lightweight way to express a visual process</strong> — storyboard keyframes, robotic action previews, low-cost process-level data.</p>
+      <p>Push the frame count high enough — 30, 60 cells — flip through them, and you've essentially <strong>assembled a video out of one image model's keyframes</strong>. Between image and video generation, perhaps only “frame count” remains.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CITATION ============================== -->
+<section class="block tight" id="cite" style="background:var(--bg-2); border-top:1px solid var(--line);">
+  <div class="wrap">
+    <p class="eyebrow">Citation</p>
+    <h2 class="section-title">Cite <em>ImageTime</em>.</h2>
+    <p class="lead">Our data, generated images, judge scores and scripts are fully open. Check it, reproduce it, push back on it.</p>
+
+    <div class="cite-box reveal">
+      <div class="cite-head">
+        <span>BibTeX</span>
+        <button class="copy-btn" id="copy-cite">Copy</button>
+      </div>
+<pre id="cite-text">@misc{anonymous_imagetime_2026,
+  title        = {Can Image Models Imagine Time? ImageTime: A Novel Benchmark
+                  for Probing Visual World Modeling Through Spatiotemporal Consistency},
+  author       = {Anonymous Author(s)},
+  year         = {2026},
+  note         = {Under double-blind review; author and venue details omitted for anonymity.}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand2">Image<em>Time</em></div>
+      <p>A diagnostic benchmark for probing visual world modeling in image generation through spatiotemporal consistency.</p>
+    </div>
+    <div class="foot-links">
+      <div class="col">
+        <h4>Paper</h4>
+        <a href="#">Under review</a>
+      </div>
+      <div class="col">
+        <h4>Resources</h4>
+        <a href="#">Code (anonymized)</a>
+        <a href="#">Dataset (anonymized)</a>
+      </div>
+      <div class="col">
+        <h4>Contact</h4>
+        <span style="color:var(--muted);font-size:.92rem;">Withheld for double-blind review</span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 ImageTime · Anonymous Author(s)</span>
+    <span>Data released under CC BY-NC 4.0</span>
+  </div>
+</footer>
+
+<!-- ============================== LIGHTBOX ============================== -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lb-close" aria-label="Close">&times;</button>
+  <img src="" alt="" id="lb-img">
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
